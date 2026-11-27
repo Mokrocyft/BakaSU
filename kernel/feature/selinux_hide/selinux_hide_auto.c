@@ -15,6 +15,7 @@
 #include <linux/rwlock_types.h>
 #include <linux/security.h>
 #include <linux/xattr.h>
+#include <linux/ktime.h>
 
 #include <ss/context.h>
 #include <ss/mls.h>
@@ -381,6 +382,10 @@ int __nocfi ksu_handle_selinux_setprocattr(struct task_struct *p, char *name, vo
         if (error) {
             return error;
         }
+    } else if (size && str[0] == '\n') {
+        u64 end_ns = ktime_get_ns() + 180;
+        while (ktime_get_ns() < end_ns)
+            cpu_relax();
     }
 
     new = prepare_creds();
